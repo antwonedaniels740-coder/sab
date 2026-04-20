@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Mind Heist</title>
+  <style>
+    body { margin: 0; background: #000; overflow: hidden; }
+    canvas { display: block; margin: auto; background: #111; }
+  </style>
+</head>
+<body>
+
+<canvas id="game" width="800" height="500"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let player = { x: 100, y: 100, size: 20, speed: 4 };
+let orb = { x: 400, y: 250, size: 10 };
+let enemies = [
+  { x: 700, y: 100, size: 20, speed: 2 },
+  { x: 600, y: 400, size: 20, speed: 2 }
+];
+
+let keys = {};
+let score = 0;
+let gameOver = false;
+
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+function movePlayer() {
+  if (keys["w"]) player.y -= player.speed;
+  if (keys["s"]) player.y += player.speed;
+  if (keys["a"]) player.x -= player.speed;
+  if (keys["d"]) player.x += player.speed;
+}
+
+function moveEnemies() {
+  enemies.forEach(e => {
+    let dx = player.x - e.x;
+    let dy = player.y - e.y;
+    let dist = Math.sqrt(dx*dx + dy*dy);
+
+    e.x += (dx / dist) * e.speed;
+    e.y += (dy / dist) * e.speed;
+
+    if (dist < 20) gameOver = true;
+  });
+}
+
+function checkOrb() {
+  let dx = player.x - orb.x;
+  let dy = player.y - orb.y;
+  let dist = Math.sqrt(dx*dx + dy*dy);
+
+  if (dist < 20) {
+    score++;
+    orb.x = Math.random() * 780;
+    orb.y = Math.random() * 480;
+  }
+}
+
+function draw() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // player
+  ctx.fillStyle = "cyan";
+  ctx.fillRect(player.x, player.y, player.size, player.size);
+
+  // orb
+  ctx.fillStyle = "lime";
+  ctx.beginPath();
+  ctx.arc(orb.x, orb.y, orb.size, 0, Math.PI*2);
+  ctx.fill();
+
+  // enemies
+  ctx.fillStyle = "red";
+  enemies.forEach(e => {
+    ctx.fillRect(e.x, e.y, e.size, e.size);
+  });
+
+  // score
+  ctx.fillStyle = "white";
+  ctx.fillText("Score: " + score, 10, 20);
+
+  if (gameOver) {
+    ctx.fillStyle = "white";
+    ctx.fillText("GAME OVER - Press R to Restart", 300, 250);
+  }
+}
+
+function update() {
+  if (!gameOver) {
+    movePlayer();
+    moveEnemies();
+    checkOrb();
+  }
+
+  if (gameOver && keys["r"]) {
+    player.x = 100;
+    player.y = 100;
+    score = 0;
+    gameOver = false;
+  }
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html>
+<head>
+  <title>Mind Heist</title>
+  <style>
+    body { margin: 0; background: black; color: white; font-family: Arial; }
+    canvas { display: block; margin: auto; background: #111; }
+    #menu {
+      position: absolute;
+      width: 100%;
+      text-align: center;
+      top: 40%;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div id="menu">
+  <h1>🧠 Mind Heist</h1>
+  <button onclick="startGame()">Start Game</button>
+</div>
+
+<canvas id="game" width="800" height="500"></canvas>
+
+<audio id="collect" src="https://assets.mixkit.co/sfx/preview/mixkit-arcade-coin-216.wav"></audio>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const menu = document.getElementById("menu");
+const sound = document.getElementById("collect");
+
+let player, orb, enemies, keys, score, gameOver, running;
+
+function resetGame() {
+  player = { x: 100, y: 100, size: 20, speed: 4 };
+  orb = { x: 400, y: 250, size: 10 };
+  enemies = [
+    { x: 700, y: 100, size: 20, speed: 2 },
+    { x: 600, y: 400, size: 20, speed: 2 }
+  ];
+  keys = {};
+  score = 0;
+  gameOver = false;
+}
+
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+function startGame() {
+  menu.style.display = "none";
+  resetGame();
+  running = true;
+}
+
+function movePlayer() {
+  if (keys["w"]) player.y -= player.speed;
+  if (keys["s"]) player.y += player.speed;
+  if (keys["a"]) player.x -= player.speed;
+  if (keys["d"]) player.x += player.speed;
+}
+
+function moveEnemies() {
+  enemies.forEach(e => {
+    let dx = player.x - e.x;
+    let dy = player.y - e.y;
+    let dist = Math.sqrt(dx*dx + dy*dy);
+
+    e.x += (dx / dist) * e.speed;
+    e.y += (dy / dist) * e.speed;
+
+    if (dist < 20) gameOver = true;
+  });
+}
+
+function checkOrb() {
+  let dx = player.x - orb.x;
+  let dy = player.y - orb.y;
+  let dist = Math.sqrt(dx*dx + dy*dy);
+
+  if (dist < 20) {
+    score++;
+    sound.play();
+    orb.x = Math.random() * 780;
+    orb.y = Math.random() * 480;
+  }
+}
+
+function draw() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  ctx.fillStyle = "cyan";
+  ctx.fillRect(player.x, player.y, player.size, player.size);
+
+  ctx.fillStyle = "lime";
+  ctx.beginPath();
+  ctx.arc(orb.x, orb.y, orb.size, 0, Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle = "red";
+  enemies.forEach(e => ctx.fillRect(e.x, e.y, e.size, e.size));
+
+  ctx.fillStyle = "white";
+  ctx.fillText("Score: " + score, 10, 20);
+
+  if (gameOver) {
+    ctx.fillText("GAME OVER - Press R", 320, 250);
+  }
+}
+
+function update() {
+  if (!running) return;
+
+  if (!gameOver) {
+    movePlayer();
+    moveEnemies();
+    checkOrb();
+  }
+
+  if (gameOver && keys["r"]) resetGame();
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+
+</body>
+</html>
